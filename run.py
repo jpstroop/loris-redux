@@ -1,16 +1,11 @@
 #!/usr/bin/env python
-from loris.loris_app import LorisApp
-from loris.loris_app import cherrypy_app_conf
-
-
 import cherrypy
+from loris.loris_app import cherrypy_app_conf
+from loris.loris_app import LorisApp
 
-cherrypy._cpconfig.environments['staging']['engine.autoreload.on'] = True
+cherrypy._cpconfig.environments["staging"]["engine.autoreload.on"] = True
 
-server_conf = {
-    'server.socket_port': 5004,
-    'server.socket_host': '127.0.0.1'
-}
+server_conf = {"server.socket_port": 5004, "server.socket_host": "127.0.0.1"}
 
 # This disables WSGI, but only works on 8080 :-(
 # See https://github.com/cherrypy/cherrypy/commit/8ac0232c3a2cba2c42df1cab5a3468a34a72f2ec

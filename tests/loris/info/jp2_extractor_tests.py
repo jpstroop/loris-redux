@@ -1,4 +1,3 @@
-from loris.compliance import Compliance
 from loris.constants import COLOR_QUALITIES
 from loris.constants import QUALITY_GROUP_GRAY
 from loris.info.jp2_extractor import Jp2Extractor
@@ -111,7 +110,6 @@ class TestJp2Extractor(object):
 
 
 class TestJp2Parser(object):
-
     # We test just a few elements at a time so that tests can be run
     # independenty when debugging
 

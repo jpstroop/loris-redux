@@ -1,3 +1,4 @@
+import cherrypy
 from logging import getLogger
 from loris.constants import FEATURE_JSONLD_MEDIA_TYPE
 from loris.constants import MEDIA_TYPE_JSON
@@ -6,14 +7,11 @@ from loris.exceptions import LorisException
 from loris.handlers.cors_mixin import CORSMixin
 from loris.handlers.handler_helpers_mixin import HandlerHelpersMixin
 from loris.requests.info_request import InfoRequest
-import cherrypy
-import json
 
 logger = getLogger("loris")
 
 
 class InfoHandler(HandlerHelpersMixin, CORSMixin):
-
     exposed = True  # This is for CherryPy.
 
     def GET(self, identifier):

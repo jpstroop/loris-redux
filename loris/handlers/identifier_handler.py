@@ -1,8 +1,8 @@
+import cherrypy
 from loris.constants import FEATURE_BASE_URI_REDIRECT
 from loris.handlers.cors_mixin import CORSMixin
 from loris.handlers.handler_helpers_mixin import HandlerHelpersMixin
-from loris.requests.info_request import IIIFRequest
-import cherrypy
+from loris.requests.iiif_request import IIIFRequest
 
 
 class IdentifierHandler(HandlerHelpersMixin, CORSMixin):

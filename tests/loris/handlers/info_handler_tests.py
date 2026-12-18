@@ -1,4 +1,3 @@
-from loris.constants import HEADER_ACCEPT
 from loris.constants import HEADER_ACCESS_CONTROL_ALLOW_METHODS
 from loris.constants import HEADER_ACCESS_CONTROL_ALLOW_ORIGIN
 from loris.constants import HEADER_ACCESS_CONTROL_HEADER_ALLOWS

@@ -1,5 +1,4 @@
 from loris.compliance import Compliance
-import pytest
 
 
 class TestCompliance(object):

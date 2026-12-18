@@ -1,9 +1,7 @@
-from loris.compliance import Compliance
 from loris.constants import COLOR_QUALITIES
 from loris.constants import QUALITY_GROUP_GRAY
 from loris.info.pillow_extractor import PillowExtractor
 from loris.info.structs.size import Size
-from loris.info.structs.tile import Tile
 import pytest
 
 HTTP_ID = "https://example.edu/images/1234"
@@ -86,7 +84,7 @@ class TestPillowExtractor(object):
         info = init_and_extract(color_jpg, compliance_2, app_configs)
         assert info.max_width == 7200
 
-    def test_includes_max_width(self, compliance_2, color_jpg, app_configs):
+    def test_includes_max_height(self, compliance_2, color_jpg, app_configs):
         app_configs["max_height"] = 5000
         info = init_and_extract(color_jpg, compliance_2, app_configs)
         assert info.max_height == 5000

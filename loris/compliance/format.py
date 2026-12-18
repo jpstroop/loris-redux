@@ -5,7 +5,6 @@ from loris.constants import EXTENSION_WEBP
 
 
 class FormatCompliance(AbstractFeatureSet):
-
     LEVEL_2 = (EXTENSION_PNG,)
     ALL = st(LEVEL_2 + (EXTENSION_WEBP,))  # this is specific to loris, more could be added
 

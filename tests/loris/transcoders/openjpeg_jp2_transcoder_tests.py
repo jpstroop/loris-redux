@@ -3,14 +3,15 @@ from loris.constants import KEYWORD_FULL
 from loris.transcoders.openjpeg_jp2_transcoder import OpenJpegJp2Transcoder
 from os.path import exists
 from os.path import isdir
+import pytest
 from tests.loris.transcoders.helpers import BLUE
 from tests.loris.transcoders.helpers import GREEN
 from tests.loris.transcoders.helpers import is_close_color
 from tests.loris.transcoders.helpers import ORANGE
 from tests.loris.transcoders.helpers import RED
+from tests.loris.transcoders.helpers import requires_openjpeg
 from tests.loris.transcoders.helpers import tmp_image
 from unittest.mock import Mock
-import pytest
 
 
 @pytest.fixture(scope="module")
@@ -19,6 +20,7 @@ def transcoder():
 
 
 class TestOpenJpegJp2Transcoder(object):
+    @requires_openjpeg
     def test_it_can_find_openjpeg(self):
         lib, binary = OpenJpegJp2Transcoder._find_openjpeg()
         assert exists(lib)
@@ -61,6 +63,7 @@ class TestOpenJpegJp2Transcoder(object):
         assert transcoder._build_command(image_request, fake_pipe).endswith(cmd_no_path)
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
+    @requires_openjpeg
     def test__execute_small_full(self, transcoder, region_test_jp2):
         # This is the equivalent of /full/full/0/default.jpg.
         # It will be slow (~2-2.5 seconds)

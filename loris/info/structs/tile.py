@@ -1,6 +1,6 @@
-from loris.info.structs.size import Size
 from loris.constants import KEYWORD_HEIGHT
 from loris.constants import KEYWORD_SCALE_FACTORS
+from loris.info.structs.size import Size
 
 
 class Tile(Size):

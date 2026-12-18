@@ -1,9 +1,8 @@
+import cherrypy
 from loris.handlers.identifier_handler import IdentifierHandler
 from loris.handlers.image_handler import ImageHandler
 from loris.handlers.info_handler import InfoHandler
 from loris.handlers.resolvers_handler import ResolversHandler
-from os import path
-import cherrypy
 
 # This mixin class provides the `_cp_dispatch` method that CherryPy needs to
 # route requests

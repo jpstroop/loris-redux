@@ -1,6 +1,10 @@
 from contextlib import contextmanager
+from loris.transcoders.kakadu_jp2_transcoder import KakaduJp2Transcoder
+from loris.transcoders.openjpeg_jp2_transcoder import OpenJpegJp2Transcoder
 from os import unlink
+from os.path import exists
 from PIL import Image
+from pytest import mark
 
 BLACK = (0, 0, 0)
 BLUE = (0, 0, 150)
@@ -10,6 +14,15 @@ ORANGE = (255, 165, 0)
 PURPLE = (128, 0, 128)
 RED = (150, 0, 0)
 WHITE = (255, 255, 255)
+
+requires_kakadu = mark.skipif(
+    not exists(KakaduJp2Transcoder._find_kakadu()[1]),
+    reason="no bundled Kakadu binary for this platform",
+)
+requires_openjpeg = mark.skipif(
+    not exists(OpenJpegJp2Transcoder._find_openjpeg()[1]),
+    reason="no bundled OpenJPEG binary for this platform",
+)
 
 
 def is_close_color(src_rgb, expected_rgb, threshold=10):

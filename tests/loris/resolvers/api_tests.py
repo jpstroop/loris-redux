@@ -22,7 +22,7 @@ class TestAbstractResolver(object):
                 return "jpg"
 
         with pytest.raises(TypeError) as type_error:
-            w = WithoutIsResolvable({})
+            WithoutIsResolvable({})
         assert "Can't instantiate abstract class" in str(type_error.value)
 
     def test_resolvable_required(self):
@@ -35,11 +35,11 @@ class TestAbstractResolver(object):
                 return "jpg"
 
         with pytest.raises(TypeError) as type_error:
-            w = WithoutResolvable({})
+            WithoutResolvable({})
         assert "Can't instantiate abstract class" in str(type_error.value)
 
     def test_proper_impl_works(self):
-        resolver = ProperImpl({})
+        ProperImpl({})
 
     def test_arbirtary_configs_added_to_instance(self):
         config = {"foo": "bar", "baz": "quux"}

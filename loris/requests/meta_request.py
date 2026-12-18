@@ -22,7 +22,6 @@
 
 
 class MetaRequest(type):
-
     _compliance = None
     _info_cache = None
     _extractors = None

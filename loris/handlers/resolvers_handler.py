@@ -1,5 +1,5 @@
-from loris.requests.iiif_request import IIIFRequest
 import cherrypy
+from loris.requests.iiif_request import IIIFRequest
 
 
 class ResolversHandler(object):

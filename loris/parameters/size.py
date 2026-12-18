@@ -7,9 +7,6 @@ from loris.constants import FEATURE_SIZE_BY_W
 from loris.constants import FEATURE_SIZE_BY_WH
 from loris.constants import FEATURE_SIZE_UPSCALING
 from loris.constants import KEYWORD_MAX
-from loris.constants import KEYWORD_MAX_AREA
-from loris.constants import KEYWORD_MAX_HEIGHT
-from loris.constants import KEYWORD_MAX_WIDTH
 from loris.exceptions import FeatureNotEnabledException
 from loris.exceptions import RequestException
 from loris.exceptions import SyntaxException
@@ -224,10 +221,7 @@ class SizeParameter(AbstractParameter):
     def _check_if_larger_than_max(self):
         area = self.width * self.height
         if self.info.max_area and area > self.info.max_area:
-            msg = (
-                f"Request area ({area}) is greater "
-                f"than max area allowed ({self.info.max_area})"
-            )
+            msg = f"Request area ({area}) is greater than max area allowed ({self.info.max_area})"
             raise RequestException(msg)
         if self.info.max_width and self.width > self.info.max_width:
             msg = (

@@ -1,16 +1,15 @@
+import cherrypy
 from logging import getLogger
 from loris.constants import MEDIA_TYPE_MAPPING
 from loris.exceptions import LorisException
 from loris.handlers.cors_mixin import CORSMixin
 from loris.handlers.handler_helpers_mixin import HandlerHelpersMixin
 from loris.requests.image_request import ImageRequest
-import cherrypy
 
 logger = getLogger("loris")
 
 
 class ImageHandler(HandlerHelpersMixin, CORSMixin):
-
     exposed = True
 
     def GET(self, identifier, iiif_params):

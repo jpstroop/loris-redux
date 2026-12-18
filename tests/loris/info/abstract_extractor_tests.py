@@ -1,7 +1,6 @@
-from loris.compliance import Compliance
 from loris.info.abstract_extractor import AbstractExtractor
-from unittest.mock import Mock
 import pytest
+from unittest.mock import Mock
 
 
 class ValidExtractor(AbstractExtractor):
@@ -19,7 +18,7 @@ class TestAbstractExtractor(object):
                 return "bar"
 
         with pytest.raises(TypeError) as type_error:
-            w = WithoutExtract("x")
+            WithoutExtract("x")
         assert "Can't instantiate abstract class" in str(type_error.value)
 
     def test_receives_compliance(self, app_configs):

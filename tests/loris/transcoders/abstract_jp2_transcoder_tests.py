@@ -1,7 +1,7 @@
 from loris.transcoders.abstract_jp2_transcoder import AbstractJp2Transcoder
-from unittest.mock import Mock
 import os
 import stat
+from unittest.mock import Mock
 
 
 class TestAbstractJp2Transcoder(object):
@@ -12,7 +12,6 @@ class TestAbstractJp2Transcoder(object):
 
         transcoder = ActualJp2Transcoder({})
         with transcoder._named_pipe() as pipe_path:
-            fifo_path = transcoder._named_pipe()
             assert stat.S_ISFIFO(os.stat(pipe_path).st_mode)
             assert pipe_path.endswith(".bmp")
         assert not os.path.exists(pipe_path)

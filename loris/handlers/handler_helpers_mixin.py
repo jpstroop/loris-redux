@@ -1,6 +1,6 @@
+import cherrypy
 from loris.constants import FEATURE_PROFILE_LINK_HEADER
 from loris.requests.iiif_request import IIIFRequest
-import cherrypy
 
 
 class HandlerHelpersMixin(object):

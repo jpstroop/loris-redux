@@ -1,4 +1,3 @@
-from loris.constants import HEADER_ACCEPT
 from loris.constants import HEADER_ACCESS_CONTROL_ALLOW_METHODS
 from loris.constants import HEADER_ACCESS_CONTROL_ALLOW_ORIGIN
 from loris.constants import HEADER_ACCESS_CONTROL_HEADER_ALLOWS
@@ -9,29 +8,34 @@ from loris.constants import HEADER_CONTENT_TYPE
 from loris.constants import HEADER_KEEP_ALIVE
 from loris.constants import HEADER_VARY
 from loris.requests.image_request import ImageRequest
-from tests.loris.handlers.base_handler_test import BaseHandlerTest
 import pytest
+from tests.loris.handlers.base_handler_test import BaseHandlerTest
+from tests.loris.transcoders.helpers import requires_openjpeg
 
 
 class TestImageHandler(BaseHandlerTest):
     @pytest.mark.filterwarnings("ignore:unclosed file")
+    @requires_openjpeg
     def test_image_returns200(self):
         response = self.get("/loris:sample.jp2/full/200,/0/default.jpg")
         assert response.status_code == 200
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
+    @requires_openjpeg
     def test_profile_link_header_included(self):
         response = self.get("/loris:sample.jp2/full/200,/0/default.jpg")
         expected = '<http://iiif.io/api/image/3/level2.json>;rel="profile"'
         assert response.headers["Link"] == expected
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
+    @requires_openjpeg
     def test_profile_link_header_can_be_disabled(self):
         ImageRequest.compliance.http.features = ()
         response = self.get("/loris:sample.jp2/full/200,/0/default.jpg")
         assert "Link" not in response.headers
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
+    @requires_openjpeg
     def test_image_headers(self):
         response = self.get("/loris:sample.jp2/full/200,/0/default.jpg")
         assert "Etag" in response.headers
@@ -47,6 +51,7 @@ class TestImageHandler(BaseHandlerTest):
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
     @pytest.mark.filterwarnings("ignore:the imp module is deprecated")
+    @requires_openjpeg
     def test_etag_works(self):
         path = "/loris:sample.jp2/full/200,/0/default.jpg"
         response = self.get(path)

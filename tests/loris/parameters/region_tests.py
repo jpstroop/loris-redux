@@ -8,8 +8,8 @@ from loris.exceptions import FeatureNotEnabledException
 from loris.exceptions import RequestException
 from loris.exceptions import SyntaxException
 from loris.parameters.region import RegionParameter
-from unittest.mock import Mock
 import pytest
+from unittest.mock import Mock
 
 
 class TestRegionParameter(object):
@@ -215,23 +215,23 @@ class TestRegionParameter(object):
     def test_get_rPx_tiles_raises_if_wrong_region_x(self):
         info_data = Mock(width=3456, height=7200, tiles=[{"width": 1024}])
         features = ()  # regionByPx disabled
-        with pytest.raises(FeatureNotEnabledException) as fe:
+        with pytest.raises(FeatureNotEnabledException):
             RegionParameter("1023,0,1024,1024", features, info_data)
 
     def test_get_rPx_tiles_raises_if_wrong_region_y(self):
         info_data = Mock(width=3456, height=7200, tiles=[{"width": 1024}])
         features = ()  # regionByPx disabled
-        with pytest.raises(FeatureNotEnabledException) as fe:
+        with pytest.raises(FeatureNotEnabledException):
             RegionParameter("2048,2047,1024,1024", features, info_data)
 
     def test_get_rPx_tiles_raises_if_wrong_region_w(self):
         info_data = Mock(width=3456, height=7200, tiles=[{"width": 1024}])
         features = ()  # regionByPx disabled
-        with pytest.raises(FeatureNotEnabledException) as fe:
+        with pytest.raises(FeatureNotEnabledException):
             RegionParameter("0,0,1023,1024", features, info_data)
 
     def test_get_rPx_tiles_raises_if_wrong_region_h(self):
         info_data = Mock(width=3456, height=7200, tiles=[{"width": 1024}])
         features = ()  # regionByPx disabled
-        with pytest.raises(FeatureNotEnabledException) as fe:
+        with pytest.raises(FeatureNotEnabledException):
             RegionParameter("1024,2048,2048,1025", features, info_data)

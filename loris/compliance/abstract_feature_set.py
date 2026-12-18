@@ -4,10 +4,10 @@ from loris.compliance.helpers import st
 
 class AbstractFeatureSet(ComparableMixin):
     # Override these in implementations
-    LEVEL_2 = ()
-    LEVEL_1 = ()
-    LEVEL_0 = ()  # Only necessary to overide if value are listed in the profile
-    ALL = ()
+    LEVEL_2: tuple[str, ...] = ()
+    LEVEL_1: tuple[str, ...] = ()
+    LEVEL_0: tuple[str, ...] = ()  # Only necessary to overide if value are listed in the profile
+    ALL: tuple[str, ...] = ()
 
     def __init__(self, config):
         self._config = config

@@ -1,19 +1,18 @@
 from decimal import Decimal
-from loris.constants import EXTENSION_PNG
 from loris.constants import FEATURE_SIZE_BY_W
 from loris.constants import KEYWORD_FULL
 from loris.transcoders.kakadu_jp2_transcoder import KakaduJp2Transcoder
-from os import environ
 from os.path import exists
 from os.path import isdir
+import pytest
 from tests.loris.transcoders.helpers import BLUE
 from tests.loris.transcoders.helpers import GREEN
 from tests.loris.transcoders.helpers import is_close_color
 from tests.loris.transcoders.helpers import ORANGE
 from tests.loris.transcoders.helpers import RED
+from tests.loris.transcoders.helpers import requires_kakadu
 from tests.loris.transcoders.helpers import tmp_image
 from unittest.mock import Mock
-import pytest
 
 
 @pytest.fixture(scope="module")
@@ -22,6 +21,7 @@ def transcoder():
 
 
 class TestKakaduJp2Transcoder(object):
+    @requires_kakadu
     def test_it_can_find_kakadu(self):
         lib, binary = KakaduJp2Transcoder._find_kakadu()
         assert exists(lib)
@@ -65,13 +65,14 @@ class TestKakaduJp2Transcoder(object):
         }
         image_request = Mock(**mock_data)
         fake_pipe = "/baz/quux.bmp"
-        cmd_no_path = "kdu_expand -i /foo/bar.jp2 -o /baz/quux.bmp -region {0.17789195945,0},{0.64407721149,1} -reduce 5"
+        cmd_no_path = (
+            "kdu_expand -i /foo/bar.jp2 -o /baz/quux.bmp "
+            "-region {0.17789195945,0},{0.64407721149,1} -reduce 5"
+        )
         assert transcoder._build_command(image_request, fake_pipe).endswith(cmd_no_path)
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
-    @pytest.mark.skipif(
-        "TRAVIS_OS_NAME" in environ and environ["TRAVIS_OS_NAME"] == "osx", reason="skips on CI"
-    )
+    @requires_kakadu
     def test__execute_simple(self, transcoder, region_test_jp2):
         # This is the equivalent of /full/full/0/default.jpg.
         # It will be slow
@@ -100,9 +101,7 @@ class TestKakaduJp2Transcoder(object):
             assert is_close_color(i.getpixel((5999, 7999)), ORANGE)
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
-    @pytest.mark.skipif(
-        "TRAVIS_OS_NAME" in environ and environ["TRAVIS_OS_NAME"] == "osx", reason="skips on CI"
-    )
+    @requires_kakadu
     def test__execute_small_full(self, transcoder, region_test_jp2):
         # This is the equivalent of /full/3000,/0/default.jpg.
         image_request = Mock(

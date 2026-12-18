@@ -6,14 +6,10 @@ from loris.compliance.quality import QualityCompliance
 from loris.compliance.region import RegionCompliance
 from loris.compliance.rotation import RotationCompliance
 from loris.compliance.size import SizeCompliance
-from loris.constants import KEYWORD_MAX_AREA
-from loris.constants import KEYWORD_MAX_HEIGHT
-from loris.constants import KEYWORD_MAX_WIDTH
 from loris.constants import QUALITY_COLOR
 
 
 class Compliance(ComparableMixin):
-
     ALL_LEVEL_1 = st(
         HttpCompliance.LEVEL_1
         + QualityCompliance.LEVEL_1

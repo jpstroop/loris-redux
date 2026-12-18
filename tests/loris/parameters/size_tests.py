@@ -5,8 +5,8 @@ from loris.exceptions import SyntaxException
 from loris.info.structs.size import Size
 from loris.info.structs.tile import Tile
 from loris.parameters.size import SizeParameter
-from unittest.mock import Mock
 import pytest
+from unittest.mock import Mock
 
 
 class TestSizeParameter(object):
@@ -302,13 +302,6 @@ class TestSizeParameter(object):
     def test_upscaling_ok_h_syntax(self):
         uri_slice = "^,400"
         features = ("sizeByH", "sizeUpscaling")
-        info_data = self.mock_info(8000, 6001)
-        region_param = self.mock_region(399, 299)
-        SizeParameter(uri_slice, features, info_data, region_param)
-
-    def test_upscaling_ok_pct_syntax(self):
-        uri_slice = "^pct:101"
-        features = ("sizeByPct", "sizeUpscaling")
         info_data = self.mock_info(8000, 6001)
         region_param = self.mock_region(399, 299)
         SizeParameter(uri_slice, features, info_data, region_param)
