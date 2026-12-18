@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    name: Gates (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install libmagic (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libmagic1
+      - name: Install libmagic (macOS)
+        if: runner.os == 'macOS'
+        run: brew install libmagic
+      - uses: pdm-project/setup-pdm@v4
+        with:
+          python-version-file: .tool-versions
+          cache: true
+      - run: pdm install --frozen-lockfile
+      - run: pdm run gates
