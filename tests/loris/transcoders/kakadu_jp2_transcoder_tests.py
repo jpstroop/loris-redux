@@ -2,31 +2,29 @@ from decimal import Decimal
 from loris.constants import FEATURE_SIZE_BY_W
 from loris.constants import KEYWORD_FULL
 from loris.transcoders.kakadu_jp2_transcoder import KakaduJp2Transcoder
-from os.path import exists
-from os.path import isdir
 import pytest
+from shlex import split
+from shutil import which
 from tests.loris.transcoders.helpers import BLUE
 from tests.loris.transcoders.helpers import GREEN
 from tests.loris.transcoders.helpers import is_close_color
+from tests.loris.transcoders.helpers import KAKADU_CONFIG
+from tests.loris.transcoders.helpers import make_executable
 from tests.loris.transcoders.helpers import ORANGE
 from tests.loris.transcoders.helpers import RED
-from tests.loris.transcoders.helpers import requires_kakadu
 from tests.loris.transcoders.helpers import tmp_image
 from unittest.mock import Mock
 
 
 @pytest.fixture(scope="module")
 def transcoder():
-    return KakaduJp2Transcoder({})
+    return KakaduJp2Transcoder(KAKADU_CONFIG)
 
 
 class TestKakaduJp2Transcoder(object):
-    @requires_kakadu
-    def test_it_can_find_kakadu(self):
-        lib, binary = KakaduJp2Transcoder._find_kakadu()
-        assert exists(lib)
-        assert isdir(lib)
-        assert exists(binary)
+    @pytest.mark.kakadu
+    def test_it_uses_kdu_expand_from_config(self, transcoder):
+        assert transcoder.bin == which(KAKADU_CONFIG["bin"])
 
     def test_region_from_image_request(self):
         args = {
@@ -40,6 +38,10 @@ class TestKakaduJp2Transcoder(object):
         expected = "-region {0.1778919594500763782807943341,0},{0.6440772114984029995833911957,1}"
         assert meth(image_request) == expected
 
+    def test_region_from_image_request_full(self):
+        image_request = Mock(region_request_type=KEYWORD_FULL)
+        assert KakaduJp2Transcoder.region_from_image_request(image_request) == ""
+
     def test_reduce_from_image_request(self):
         info = Mock(width=7200, height=4128, all_scales=[1, 2, 4, 8, 16, 32, 64])
         args = {
@@ -51,7 +53,9 @@ class TestKakaduJp2Transcoder(object):
         meth = KakaduJp2Transcoder.reduce_from_image_request
         assert meth(image_request) == "-reduce 5"
 
-    def test__build_command(self, transcoder):
+    def test__build_command(self, tmp_path):
+        binary = make_executable(tmp_path, "kdu_expand")
+        transcoder = KakaduJp2Transcoder({"bin": str(binary)})
         info = Mock(width=7200, height=4128, all_scales=[1, 2, 4, 8, 16, 32, 64])
         mock_data = {
             "width": 200,
@@ -65,14 +69,30 @@ class TestKakaduJp2Transcoder(object):
         }
         image_request = Mock(**mock_data)
         fake_pipe = "/baz/quux.bmp"
-        cmd_no_path = (
-            "kdu_expand -i /foo/bar.jp2 -o /baz/quux.bmp "
+        expected = (
+            f"{binary} -i /foo/bar.jp2 -o /baz/quux.bmp "
             "-region {0.17789195945,0},{0.64407721149,1} -reduce 5"
         )
-        assert transcoder._build_command(image_request, fake_pipe).endswith(cmd_no_path)
+        assert transcoder._build_command(image_request, fake_pipe) == expected
+
+    def test__build_command_quotes_bin_in_directory_with_space(self, tmp_path):
+        directory = tmp_path / "decoder dir"
+        directory.mkdir()
+        binary = make_executable(directory, "kdu_expand")
+        transcoder = KakaduJp2Transcoder({"bin": str(binary)})
+        info = Mock(width=5000, height=6500, all_scales=[1, 2, 4, 8, 16, 32, 64])
+        image_request = Mock(
+            width=250,
+            height=400,
+            info=info,
+            file_path="/foo/bar.jp2",
+            region_request_type=KEYWORD_FULL,
+        )
+        cmd = transcoder._build_command(image_request, "/baz/quux.bmp")
+        assert split(cmd)[0] == str(binary)
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
-    @requires_kakadu
+    @pytest.mark.kakadu
     def test__execute_simple(self, transcoder, region_test_jp2):
         # This is the equivalent of /full/full/0/default.jpg.
         # It will be slow
@@ -101,7 +121,7 @@ class TestKakaduJp2Transcoder(object):
             assert is_close_color(i.getpixel((5999, 7999)), ORANGE)
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
-    @requires_kakadu
+    @pytest.mark.kakadu
     def test__execute_small_full(self, transcoder, region_test_jp2):
         # This is the equivalent of /full/3000,/0/default.jpg.
         image_request = Mock(

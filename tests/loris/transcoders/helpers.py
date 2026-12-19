@@ -1,10 +1,10 @@
 from contextlib import contextmanager
-from loris.transcoders.kakadu_jp2_transcoder import KakaduJp2Transcoder
 from loris.transcoders.openjpeg_jp2_transcoder import OpenJpegJp2Transcoder
+from os import environ
 from os import unlink
-from os.path import exists
+from pathlib import Path
 from PIL import Image
-from pytest import mark
+from shutil import which
 
 BLACK = (0, 0, 0)
 BLUE = (0, 0, 150)
@@ -15,14 +15,26 @@ PURPLE = (128, 0, 128)
 RED = (150, 0, 0)
 WHITE = (255, 255, 255)
 
-requires_kakadu = mark.skipif(
-    not exists(KakaduJp2Transcoder._find_kakadu()[1]),
-    reason="no bundled Kakadu binary for this platform",
-)
-requires_openjpeg = mark.skipif(
-    not exists(OpenJpegJp2Transcoder._find_openjpeg()[1]),
-    reason="no bundled OpenJPEG binary for this platform",
-)
+KAKADU_CONFIG = {"bin": environ.get("KDU_EXPAND"), "lib": environ.get("KDU_LIB")}
+
+
+def make_executable(directory: Path, name: str) -> Path:
+    """Write an empty shell script named ``name`` in ``directory`` and make it executable."""
+    binary = directory / name
+    binary.write_text("#!/bin/sh\n")
+    binary.chmod(0o755)
+    return binary
+
+
+def openjpeg_available() -> bool:
+    """Return whether opj_decompress is on ``PATH``."""
+    return which(OpenJpegJp2Transcoder.binary_name) is not None
+
+
+def kakadu_available() -> bool:
+    """Return whether ``KDU_EXPAND`` names a kdu_expand executable."""
+    kdu_expand = KAKADU_CONFIG["bin"]
+    return kdu_expand is not None and which(kdu_expand) is not None
 
 
 def is_close_color(src_rgb, expected_rgb, threshold=10):

@@ -14,7 +14,8 @@ Not for Production! Also, this assumes you have [PDM](https://pdm-project.org/) 
 Install the Application
 
 ```bash
-$ brew install libmagic # on macOS only
+$ brew install libmagic openjpeg # on macOS
+$ sudo apt-get install libmagic1 libopenjp2-tools # on Debian or Ubuntu
 $ pdm install
 ```
 
@@ -43,6 +44,14 @@ $ pdm run pytest -s <optional/path/to/test/file.py>
 
 You can also add `-v` to see the names of the tests being run. [Pytest has a lot of options](http://doc.pytest.org/en/latest/usage.html).
 
+Tests marked `openjpeg` are skipped unless `opj_decompress` is on `PATH`. Tests marked `kakadu` are skipped unless `KDU_EXPAND` is the path to `kdu_expand`, with `KDU_LIB` set to its library directory if it needs one. The [Kakadu demo binaries](https://kakadusoftware.com/documentation-downloads/downloads/) work for this; they are not included in this repository:
+
+```bash
+$ KDU_EXPAND=/path/to/kdu_expand KDU_LIB=/path/to/lib pdm run test
+```
+
+CI installs OpenJPEG but not Kakadu, so the Kakadu tests are skipped there.
+
 Every run checks branch coverage and fails below 97%. Add `--no-cov` when you run a single file.
 
 To write an HTML coverage report to `cov_html/`:
@@ -65,7 +74,7 @@ There is a non-standard option to support just tiles and scale factors at an oth
 
 ## JPEG2000 Support
 
-Kakadu binaries [are included in this repository](https://github.com/jpstroop/loris-redux/tree/master/tests/kakadu) __for testing purposes__, however, JPEG2000 support is provided using [OpenJpeg](http://www.openjpeg.org/) by default. This results  considerably worse performance, but clearer licensing terms. Please review the [Kakadu Downloadable Executables Copyright and Disclaimer](https://github.com/jpstroop/loris-redux/blob/master/LICENSE#L75) and the [licensing terms for OpenJPEG](https://github.com/jpstroop/loris-redux/blob/master/LICENSE#L33). To configure Kakadu, [acquire and install the Kakadu binaries](http://kakadusoftware.com/), and replace the OpenJpeg transcoder configuration in the application config with:
+JPEG2000 support is provided using [OpenJpeg](http://www.openjpeg.org/) by default. This results in considerably worse performance than Kakadu, but clearer licensing terms. To configure Kakadu, review its terms and install its binaries from the [Kakadu site](https://kakadusoftware.com/), and replace the OpenJpeg transcoder configuration in the application config with:
 
 ```yaml
 transcoders:
@@ -76,7 +85,12 @@ transcoders:
     src_format: jp2
 ```
 
-The bundled OpenJPEG and Kakadu binaries cover Linux x86_64 and macOS i386 only. On other platforms, including macOS arm64, JPEG2000 image requests fail with a 500 error, and the tests that need the binaries are skipped.
+Both JPEG2000 transcoders take the same settings:
+
+- `bin` is the path to the decoder executable. When it is `null`, Loris looks for `opj_decompress` or `kdu_expand` on `PATH`.
+- `lib` is a directory set as `LD_LIBRARY_PATH` and `DYLD_LIBRARY_PATH` when the decoder runs, or `null` for none.
+
+The server won't start if `bin` is not an executable or `lib` is not a directory. If `bin` is `null` and the decoder isn't on `PATH`, the server starts and logs a warning, and JPEG2000 image requests fail with a 500 error.
 
 ## Style
 

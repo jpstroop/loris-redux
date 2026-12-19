@@ -9,6 +9,8 @@ from os import path
 import pytest
 from tests.loris.handlers.base_handler_test import SOCKET_HOST
 from tests.loris.handlers.base_handler_test import SOCKET_PORT
+from tests.loris.transcoders.helpers import kakadu_available
+from tests.loris.transcoders.helpers import openjpeg_available
 from warnings import simplefilter
 import yaml
 
@@ -33,6 +35,24 @@ REGION_TEST_JP2 = path.join(IMAGES_DIR, "region_test.jp2")
 PILLOW_TRANSCODER_TESTS_PNG = path.join(IMAGES_DIR, "pillow_transcoder_tests.png")
 
 simplefilter("ignore", ResourceWarning)
+
+DECODER_SKIPS = {
+    "openjpeg": (openjpeg_available, "opj_decompress not found on PATH"),
+    "kakadu": (kakadu_available, "KDU_EXPAND is not set to a kdu_expand executable"),
+}
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Skip tests marked for a decoder that is not installed."""
+    skips = {
+        name: pytest.mark.skip(reason=reason)
+        for name, (available, reason) in DECODER_SKIPS.items()
+        if not available()
+    }
+    for item in items:
+        for name, skip in skips.items():
+            if item.get_closest_marker(name) is not None:
+                item.add_marker(skip)
 
 
 def _load_yaml(path):

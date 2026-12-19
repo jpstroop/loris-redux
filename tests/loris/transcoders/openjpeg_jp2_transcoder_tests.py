@@ -1,15 +1,15 @@
 from loris.constants import FEATURE_SIZE_BY_W
 from loris.constants import KEYWORD_FULL
 from loris.transcoders.openjpeg_jp2_transcoder import OpenJpegJp2Transcoder
-from os.path import exists
-from os.path import isdir
 import pytest
+from shlex import split
+from shutil import which
 from tests.loris.transcoders.helpers import BLUE
 from tests.loris.transcoders.helpers import GREEN
 from tests.loris.transcoders.helpers import is_close_color
+from tests.loris.transcoders.helpers import make_executable
 from tests.loris.transcoders.helpers import ORANGE
 from tests.loris.transcoders.helpers import RED
-from tests.loris.transcoders.helpers import requires_openjpeg
 from tests.loris.transcoders.helpers import tmp_image
 from unittest.mock import Mock
 
@@ -20,12 +20,9 @@ def transcoder():
 
 
 class TestOpenJpegJp2Transcoder(object):
-    @requires_openjpeg
-    def test_it_can_find_openjpeg(self):
-        lib, binary = OpenJpegJp2Transcoder._find_openjpeg()
-        assert exists(lib)
-        assert isdir(lib)
-        assert exists(binary)
+    @pytest.mark.openjpeg
+    def test_it_finds_opj_decompress_on_path(self, transcoder):
+        assert transcoder.bin == which("opj_decompress")
 
     def test_decode_area_from_image_request(self):
         args = {
@@ -45,7 +42,9 @@ class TestOpenJpegJp2Transcoder(object):
         meth = OpenJpegJp2Transcoder.reduce_from_image_request
         assert meth(image_request) == "-r 4"
 
-    def test__build_command(self, transcoder):
+    def test__build_command(self, tmp_path):
+        binary = make_executable(tmp_path, "opj_decompress")
+        transcoder = OpenJpegJp2Transcoder({"bin": str(binary)})
         info = Mock(width=5000, height=6500, all_scales=[1, 2, 4, 8, 16, 32, 64])
         mock_data = {
             "width": 250,
@@ -59,11 +58,27 @@ class TestOpenJpegJp2Transcoder(object):
         }
         image_request = Mock(**mock_data)
         fake_pipe = "/baz/quux.bmp"
-        cmd_no_path = "opj_decompress -i /foo/bar.jp2 -o /baz/quux.bmp -d 0,1024,512,1536 -r 4"
-        assert transcoder._build_command(image_request, fake_pipe).endswith(cmd_no_path)
+        expected = f"{binary} -i /foo/bar.jp2 -o /baz/quux.bmp -d 0,1024,512,1536 -r 4"
+        assert transcoder._build_command(image_request, fake_pipe) == expected
+
+    def test__build_command_quotes_bin_in_directory_with_space(self, tmp_path):
+        directory = tmp_path / "decoder dir"
+        directory.mkdir()
+        binary = make_executable(directory, "opj_decompress")
+        transcoder = OpenJpegJp2Transcoder({"bin": str(binary)})
+        info = Mock(width=5000, height=6500, all_scales=[1, 2, 4, 8, 16, 32, 64])
+        image_request = Mock(
+            width=250,
+            height=400,
+            info=info,
+            file_path="/foo/bar.jp2",
+            region_request_type=KEYWORD_FULL,
+        )
+        cmd = transcoder._build_command(image_request, "/baz/quux.bmp")
+        assert split(cmd)[0] == str(binary)
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
-    @requires_openjpeg
+    @pytest.mark.openjpeg
     def test__execute_small_full(self, transcoder, region_test_jp2):
         # This is the equivalent of /full/full/0/default.jpg.
         # It will be slow (~2-2.5 seconds)

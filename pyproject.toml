@@ -85,6 +85,10 @@ addopts = ["--cache-clear", "--strict-markers", "--cov=loris", "--cov-branch", "
 python_files = ["*_tests.py"]
 python_classes = ["Test*"]
 testpaths = ["tests"]
+markers = [
+    "openjpeg: needs opj_decompress on PATH",
+    "kakadu: needs KDU_EXPAND (and KDU_LIB if required) pointing to a Kakadu install",
+]
 
 [tool.coverage.run]
 branch = true

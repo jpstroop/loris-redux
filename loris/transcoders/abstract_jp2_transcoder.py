@@ -8,10 +8,12 @@ from math import log
 from os import makedirs
 from os import mkfifo
 from os import unlink
+from os.path import isdir
 from os.path import join
 from PIL import Image
 from random import choice
 from shlex import split
+from shutil import which
 from string import ascii_lowercase
 from subprocess import DEVNULL
 from subprocess import Popen
@@ -22,26 +24,61 @@ logger = getLogger("loris")
 simplefilter("ignore", ResourceWarning)
 
 
+def _not_found_message(binary_name: str) -> str:
+    return f"{binary_name} not found on PATH; install it or set bin in the transcoder config"
+
+
 class AbstractJp2Transcoder(metaclass=ABCMeta):
-    # Any code that can be shared between the OpenJpegJp2Transcoder and the
-    # KakaduJp2Transcoder goes here.
+    """Shared behavior for transcoders that shell out to a JPEG2000 decoder.
+
+    The decoder is ``bin`` from the transcoder config, or ``binary_name`` found
+    on ``PATH`` when ``bin`` is null. ``lib``, when set, is the directory added
+    to the decoder's library path.
+
+    Attributes:
+        binary_name: The decoder executable to look for on ``PATH``.
+        bin: The resolved path to the decoder, or None when it was not found.
+        env: The environment the decoder runs with.
+    """
+
+    binary_name: str
+
     def __init__(self, config):
         self.pillow_transcoder = PillowTranscoder()
         self.tmp = config.get("tmp", "/tmp/loris_tmp")
         makedirs(self.tmp, exist_ok=True)  # let errors bubble up for now
-        # Subclasses need these:
-        # self.lib = None
-        # self.bin = None
-        # self.env = {
-        #     'LD_LIBRARY_PATH' : self.lib,
-        #     'PATH' : self.bin
-        # }
+        self.bin = AbstractJp2Transcoder._resolve_bin(config.get("bin"), self.binary_name)
+        self.env = AbstractJp2Transcoder._library_env(config.get("lib"))
+
+    @staticmethod
+    def _resolve_bin(configured: object, binary_name: str) -> str | None:
+        if configured is None:
+            found = which(binary_name)
+            if found is None:
+                logger.warning(_not_found_message(binary_name))
+            return found
+        if not isinstance(configured, str):
+            raise ValueError(f"Transcoder bin must be a path to {binary_name}, got {configured!r}")
+        resolved = which(configured)
+        if resolved is None:
+            raise ValueError(f"Transcoder bin {configured!r} is not an executable file")
+        return resolved
+
+    @staticmethod
+    def _library_env(lib: object) -> dict[str, str]:
+        if lib is None:
+            return {}
+        if not isinstance(lib, str) or not isdir(lib):
+            raise ValueError(f"Transcoder lib {lib!r} is not a directory")
+        return {"LD_LIBRARY_PATH": lib, "DYLD_LIBRARY_PATH": lib}
 
     @abstractmethod
     def _build_command(self, image_request, fifo_path):
         pass
 
     def execute(self, image_request):
+        if self.bin is None:
+            raise RuntimeError(_not_found_message(self.binary_name))
         with self._named_pipe() as fifo_path:
             cmd = self._build_command(image_request, fifo_path)
             self._run_cmd(cmd, fifo_path)

@@ -2,30 +2,24 @@ from logging import getLogger
 from loris.constants import KEYWORD_FULL
 from loris.transcoders.abstract_jp2_transcoder import AbstractJp2Transcoder
 from loris.transcoders.api import AbstractTranscoder
-from os.path import abspath
-from os.path import dirname
-from os.path import join
-from platform import processor
-from platform import system
-
-KDU_BIN = "kdu_expand"
+from shlex import quote
 
 logger = getLogger("loris")
 
 
 class KakaduJp2Transcoder(AbstractJp2Transcoder, AbstractTranscoder):
+    binary_name = "kdu_expand"
+
     def __init__(self, config):
         AbstractTranscoder.__init__(self, config)
         AbstractJp2Transcoder.__init__(self, config)
-        self.lib_dir, self.bin = KakaduJp2Transcoder._find_kakadu()
-        self.env = {"LD_LIBRARY_PATH": self.lib_dir, "PATH": self.bin}
 
     def _build_command(self, image_request, fifo_path):
         i_param = f"-i {image_request.file_path}"
         o_param = f"-o {fifo_path}"
         reg_param = KakaduJp2Transcoder.region_from_image_request(image_request)
         red_param = KakaduJp2Transcoder.reduce_from_image_request(image_request)
-        return f"{self.bin} {i_param} {o_param} {reg_param} {red_param}"
+        return f"{quote(self.bin)} {i_param} {o_param} {reg_param} {red_param}"
 
     @staticmethod
     def region_from_image_request(image_request):
@@ -45,15 +39,3 @@ class KakaduJp2Transcoder(AbstractJp2Transcoder, AbstractTranscoder):
     def reduce_from_image_request(image_request):
         arg = KakaduJp2Transcoder.reduce_arg_from_image_request(image_request)
         return f"-reduce {arg}"
-
-    @staticmethod
-    def _find_kakadu():  # THIS IS ONLY MEANT FOR TESTS. SUPPLY YOUR OWN!
-        sys = system().lower()
-        proc = processor()  # this may need be made more specifc
-        project_dir = dirname(dirname(dirname(abspath(__file__))))
-        kdu_dir = join(project_dir, "tests", "kakadu", sys, proc)
-        if sys in ("linux", "darwin"):
-            return (kdu_dir, join(kdu_dir, KDU_BIN))
-        else:
-            msg = f"Kakadu binaries not included for {sys}/{proc}"
-            raise RuntimeError(msg)

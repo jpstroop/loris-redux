@@ -2,30 +2,24 @@ from logging import getLogger
 from loris.constants import KEYWORD_FULL
 from loris.transcoders.abstract_jp2_transcoder import AbstractJp2Transcoder
 from loris.transcoders.api import AbstractTranscoder
-from os.path import abspath
-from os.path import dirname
-from os.path import join
-from platform import processor
-from platform import system
-
-OPJ_BIN = "opj_decompress"
+from shlex import quote
 
 logger = getLogger("loris")
 
 
 class OpenJpegJp2Transcoder(AbstractJp2Transcoder, AbstractTranscoder):
+    binary_name = "opj_decompress"
+
     def __init__(self, config):
         AbstractTranscoder.__init__(self, config)
         AbstractJp2Transcoder.__init__(self, config)
-        self.lib_dir, self.bin = OpenJpegJp2Transcoder._find_openjpeg()
-        self.env = {"LD_LIBRARY_PATH": self.lib_dir, "PATH": self.bin}
 
     def _build_command(self, image_request, fifo_path):
         i_param = f"-i {image_request.file_path}"
         o_param = f"-o {fifo_path}"
         d_param = OpenJpegJp2Transcoder.decode_area_from_image_request(image_request)
         r_param = OpenJpegJp2Transcoder.reduce_from_image_request(image_request)
-        return f"{self.bin} {i_param} {o_param} {d_param} {r_param}"
+        return f"{quote(self.bin)} {i_param} {o_param} {d_param} {r_param}"
 
     @staticmethod
     def decode_area_from_image_request(image_request):
@@ -43,15 +37,3 @@ class OpenJpegJp2Transcoder(AbstractJp2Transcoder, AbstractTranscoder):
     def reduce_from_image_request(image_request):
         arg = OpenJpegJp2Transcoder.reduce_arg_from_image_request(image_request)
         return f"-r {arg}"
-
-    @staticmethod
-    def _find_openjpeg():
-        sys = system().lower()
-        proc = processor()  # is this enough?
-        package_dir = dirname(dirname(abspath(__file__)))
-        opj_dir = join(package_dir, "openjpeg", sys, proc)
-        if sys in ("linux", "darwin"):
-            return (opj_dir, join(opj_dir, OPJ_BIN))
-        else:
-            msg = f"OpenJpeg binaries not included for for {sys}/{proc}"
-            raise RuntimeError(msg)

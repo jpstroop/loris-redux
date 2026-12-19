@@ -35,8 +35,8 @@ resolvers:
 
 transcoders:
   - class: loris.transcoders.openjpeg_jp2_transcoder.OpenJpegJp2Transcoder
-    bin: null # If lib or bin are null, Loris will try to use a local copy of
-    lib: null # OpenJpeg. Not all operating systems/processors may be supported.
+    bin: null # Path to opj_decompress; null finds it on PATH
+    lib: null # Directory added to the decoder's library path; null adds none
     src_format: jp2
   - class: loris.transcoders.pillow_transcoder.PillowTranscoder
     src_format: jpg
