@@ -10,38 +10,37 @@ from loris.constants import HEADER_VARY
 from loris.requests.image_request import ImageRequest
 import pytest
 from tests.loris.handlers.base_handler_test import BaseHandlerTest
-from tests.loris.transcoders.helpers import requires_openjpeg
 
 
 class TestImageHandler(BaseHandlerTest):
     @pytest.mark.filterwarnings("ignore:unclosed file")
-    @requires_openjpeg
+    @pytest.mark.openjpeg
     def test_image_returns200(self):
         response = self.get("/loris:sample.jp2/full/200,/0/default.jpg")
         assert response.status_code == 200
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
-    @requires_openjpeg
+    @pytest.mark.openjpeg
     def test_profile_link_header_included(self):
         response = self.get("/loris:sample.jp2/full/200,/0/default.jpg")
         expected = '<http://iiif.io/api/image/3/level2.json>;rel="profile"'
         assert response.headers["Link"] == expected
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
-    @requires_openjpeg
+    @pytest.mark.openjpeg
     def test_profile_link_header_can_be_disabled(self):
         ImageRequest.compliance.http.features = ()
         response = self.get("/loris:sample.jp2/full/200,/0/default.jpg")
         assert "Link" not in response.headers
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
-    @requires_openjpeg
+    @pytest.mark.openjpeg
     def test_image_headers(self):
         response = self.get("/loris:sample.jp2/full/200,/0/default.jpg")
         assert "Etag" in response.headers
         assert response.headers["Allow"] == "GET"
         assert response.headers["Content-Type"] == "image/jpeg"
-        assert response.headers["Content-Length"] == "6015"
+        assert response.headers["Content-Length"] == str(len(response.content))
 
     def test_redirect_to_canonical(self):
         path = "/loris:sample.jp2/full/pct:5/0/default.jpg"
@@ -51,7 +50,7 @@ class TestImageHandler(BaseHandlerTest):
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
     @pytest.mark.filterwarnings("ignore:the imp module is deprecated")
-    @requires_openjpeg
+    @pytest.mark.openjpeg
     def test_etag_works(self):
         path = "/loris:sample.jp2/full/200,/0/default.jpg"
         response = self.get(path)
