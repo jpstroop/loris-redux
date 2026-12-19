@@ -30,7 +30,7 @@ GRAY_PNG = path.join(IMAGES_DIR, "gray.png")
 GRAY_TIF = path.join(IMAGES_DIR, "gray.tif")
 REGION_TEST_JPG = path.join(IMAGES_DIR, "region_test.jpg")
 REGION_TEST_JP2 = path.join(IMAGES_DIR, "region_test.jp2")
-PILLOW_TRANSCODER_TESTS_BMP = path.join(IMAGES_DIR, "pillow_transcoder_tests.bmp")
+PILLOW_TRANSCODER_TESTS_PNG = path.join(IMAGES_DIR, "pillow_transcoder_tests.png")
 
 simplefilter("ignore", ResourceWarning)
 
@@ -113,8 +113,8 @@ def region_test_jpg():
 
 
 @pytest.fixture(scope="session")
-def pillow_transcoder_test_bmp():
-    return PILLOW_TRANSCODER_TESTS_BMP
+def pillow_transcoder_test_png():
+    return PILLOW_TRANSCODER_TESTS_PNG
 
 
 @pytest.fixture(scope="session")

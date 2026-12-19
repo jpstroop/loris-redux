@@ -16,8 +16,8 @@ from unittest.mock import Mock
 
 
 @pytest.fixture(scope="function")
-def pillow_image(pillow_transcoder_test_bmp):
-    return Image.open(pillow_transcoder_test_bmp)
+def pillow_image(pillow_transcoder_test_png):
+    return Image.open(pillow_transcoder_test_png)
 
 
 @pytest.fixture(scope="module")
