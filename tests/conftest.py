@@ -43,6 +43,7 @@ DECODER_SKIPS = {
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Skip tests marked for a decoder that is not installed."""
     skips = {
         name: pytest.mark.skip(reason=reason)
         for name, (available, reason) in DECODER_SKIPS.items()

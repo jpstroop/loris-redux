@@ -19,6 +19,7 @@ KAKADU_CONFIG = {"bin": environ.get("KDU_EXPAND"), "lib": environ.get("KDU_LIB")
 
 
 def make_executable(directory: Path, name: str) -> Path:
+    """Write an empty shell script named ``name`` in ``directory`` and make it executable."""
     binary = directory / name
     binary.write_text("#!/bin/sh\n")
     binary.chmod(0o755)
@@ -26,10 +27,12 @@ def make_executable(directory: Path, name: str) -> Path:
 
 
 def openjpeg_available() -> bool:
+    """Return whether opj_decompress is on ``PATH``."""
     return which(OpenJpegJp2Transcoder.binary_name) is not None
 
 
 def kakadu_available() -> bool:
+    """Return whether ``KDU_EXPAND`` names a kdu_expand executable."""
     kdu_expand = KAKADU_CONFIG["bin"]
     return kdu_expand is not None and which(kdu_expand) is not None
 
