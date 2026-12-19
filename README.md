@@ -74,7 +74,7 @@ There is a non-standard option to support just tiles and scale factors at an oth
 
 ## JPEG2000 Support
 
-JPEG2000 support is provided using [OpenJpeg](http://www.openjpeg.org/) by default. This results in considerably worse performance than Kakadu, but clearer licensing terms. Please review the [Kakadu Downloadable Executables Copyright and Disclaimer](https://github.com/jpstroop/loris-redux/blob/master/LICENSE#L75) and the [licensing terms for OpenJPEG](https://github.com/jpstroop/loris-redux/blob/master/LICENSE#L33). To configure Kakadu, [acquire and install the Kakadu binaries](http://kakadusoftware.com/), and replace the OpenJpeg transcoder configuration in the application config with:
+JPEG2000 support is provided using [OpenJpeg](http://www.openjpeg.org/) by default. This results in considerably worse performance than Kakadu, but clearer licensing terms. To configure Kakadu, review its terms and install its binaries from the [Kakadu site](https://kakadusoftware.com/), and replace the OpenJpeg transcoder configuration in the application config with:
 
 ```yaml
 transcoders:
