@@ -2,6 +2,7 @@ from loris.constants import FEATURE_SIZE_BY_W
 from loris.constants import KEYWORD_FULL
 from loris.transcoders.openjpeg_jp2_transcoder import OpenJpegJp2Transcoder
 import pytest
+from shlex import split
 from shutil import which
 from tests.loris.transcoders.helpers import BLUE
 from tests.loris.transcoders.helpers import GREEN
@@ -59,6 +60,22 @@ class TestOpenJpegJp2Transcoder(object):
         fake_pipe = "/baz/quux.bmp"
         expected = f"{binary} -i /foo/bar.jp2 -o /baz/quux.bmp -d 0,1024,512,1536 -r 4"
         assert transcoder._build_command(image_request, fake_pipe) == expected
+
+    def test__build_command_quotes_bin_in_directory_with_space(self, tmp_path):
+        directory = tmp_path / "decoder dir"
+        directory.mkdir()
+        binary = make_executable(directory, "opj_decompress")
+        transcoder = OpenJpegJp2Transcoder({"bin": str(binary)})
+        info = Mock(width=5000, height=6500, all_scales=[1, 2, 4, 8, 16, 32, 64])
+        image_request = Mock(
+            width=250,
+            height=400,
+            info=info,
+            file_path="/foo/bar.jp2",
+            region_request_type=KEYWORD_FULL,
+        )
+        cmd = transcoder._build_command(image_request, "/baz/quux.bmp")
+        assert split(cmd)[0] == str(binary)
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
     @pytest.mark.openjpeg

@@ -3,6 +3,7 @@ from loris.constants import FEATURE_SIZE_BY_W
 from loris.constants import KEYWORD_FULL
 from loris.transcoders.kakadu_jp2_transcoder import KakaduJp2Transcoder
 import pytest
+from shlex import split
 from shutil import which
 from tests.loris.transcoders.helpers import BLUE
 from tests.loris.transcoders.helpers import GREEN
@@ -73,6 +74,22 @@ class TestKakaduJp2Transcoder(object):
             "-region {0.17789195945,0},{0.64407721149,1} -reduce 5"
         )
         assert transcoder._build_command(image_request, fake_pipe) == expected
+
+    def test__build_command_quotes_bin_in_directory_with_space(self, tmp_path):
+        directory = tmp_path / "decoder dir"
+        directory.mkdir()
+        binary = make_executable(directory, "kdu_expand")
+        transcoder = KakaduJp2Transcoder({"bin": str(binary)})
+        info = Mock(width=5000, height=6500, all_scales=[1, 2, 4, 8, 16, 32, 64])
+        image_request = Mock(
+            width=250,
+            height=400,
+            info=info,
+            file_path="/foo/bar.jp2",
+            region_request_type=KEYWORD_FULL,
+        )
+        cmd = transcoder._build_command(image_request, "/baz/quux.bmp")
+        assert split(cmd)[0] == str(binary)
 
     @pytest.mark.filterwarnings("ignore:unclosed file")
     @pytest.mark.kakadu

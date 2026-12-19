@@ -2,6 +2,7 @@ from logging import getLogger
 from loris.constants import KEYWORD_FULL
 from loris.transcoders.abstract_jp2_transcoder import AbstractJp2Transcoder
 from loris.transcoders.api import AbstractTranscoder
+from shlex import quote
 
 logger = getLogger("loris")
 
@@ -18,7 +19,7 @@ class OpenJpegJp2Transcoder(AbstractJp2Transcoder, AbstractTranscoder):
         o_param = f"-o {fifo_path}"
         d_param = OpenJpegJp2Transcoder.decode_area_from_image_request(image_request)
         r_param = OpenJpegJp2Transcoder.reduce_from_image_request(image_request)
-        return f"{self.bin} {i_param} {o_param} {d_param} {r_param}"
+        return f"{quote(self.bin)} {i_param} {o_param} {d_param} {r_param}"
 
     @staticmethod
     def decode_area_from_image_request(image_request):
