@@ -1,3 +1,4 @@
+from logging import WARNING
 from loris.transcoders.abstract_jp2_transcoder import AbstractJp2Transcoder
 import os
 import pytest
@@ -21,9 +22,21 @@ class TestAbstractJp2Transcoder(object):
         monkeypatch.setenv("PATH", str(tmp_path))
         assert ActualJp2Transcoder({}).bin == str(binary)
 
-    def test_bin_missing_from_path_is_none(self, tmp_path, monkeypatch):
+    def test_bin_missing_from_path_is_none(self, tmp_path, monkeypatch, caplog):
         monkeypatch.setenv("PATH", str(tmp_path))
-        assert ActualJp2Transcoder({}).bin is None
+        with caplog.at_level(WARNING, logger="loris"):
+            assert ActualJp2Transcoder({}).bin is None
+        assert [
+            record
+            for record in caplog.records
+            if record.name == "loris"
+            and record.levelno == WARNING
+            and "fake_decoder not found on PATH" in record.getMessage()
+        ]
+
+    def test_bin_from_config_empty_string_message_shows_value(self):
+        with pytest.raises(ValueError, match="Transcoder bin '' is not an executable file"):
+            ActualJp2Transcoder({"bin": ""})
 
     def test_bin_null_in_config_searches_path(self, tmp_path, monkeypatch):
         binary = make_executable(tmp_path, FAKE_DECODER)

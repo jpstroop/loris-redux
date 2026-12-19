@@ -61,7 +61,7 @@ class AbstractJp2Transcoder(metaclass=ABCMeta):
             raise ValueError(f"Transcoder bin must be a path to {binary_name}, got {configured!r}")
         resolved = which(configured)
         if resolved is None:
-            raise ValueError(f"Transcoder bin {configured} is not an executable file")
+            raise ValueError(f"Transcoder bin {configured!r} is not an executable file")
         return resolved
 
     @staticmethod
