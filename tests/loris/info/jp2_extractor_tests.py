@@ -148,11 +148,7 @@ class TestJp2Parser(object):
         assert info["levels"] == 6
 
     def test_tiles_for_precincts(self, precincts_jp2):
-        # The fixture Jp2 was made with this command:
-        # kdu_compress -i spec/fixtures/color.tif
-        #   -o spec/fixtures/precincts.jp2
-        #   Clevels=6
-        #   Cprecincts="{512,512},{256,256},{128,128}"
+        # See tests/fixtures/test_images.py for how the fixture was made.
         info = Jp2Parser(precincts_jp2).metadata
         assert info["precincts"][0] == (512, 512)
         assert info["precincts"][1] == (256, 256)
