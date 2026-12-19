@@ -1,0 +1,100 @@
+[project]
+name = "loris"
+description = "Loris IIIF Image Server"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Jon Stroop", email = "jpstroop@gmail.com" }]
+requires-python = ">=3.15"
+dynamic = ["version"]
+dependencies = [
+    "cherrypy>=18.10.0",
+    "pillow>=12.0.0",
+    "python-magic>=0.4.27",
+    "pyyaml>=6.0.3",
+]
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
+
+[tool.pdm]
+distribution = true
+
+[tool.pdm.version]
+source = "file"
+path = "loris/__init__.py"
+
+[tool.pdm.build]
+includes = ["loris"]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.19.0",
+    "pytest>=9.0.0",
+    "pytest-cov>=7.0.0",
+    "requests>=2.32.5",
+    "ruff>=0.14.0",
+    "types-pyyaml>=6.0.12",
+    "types-requests>=2.32.4",
+]
+
+[tool.pdm.scripts]
+fmt = "ruff format --check ."
+lint = "ruff check ."
+typecheck = "mypy"
+test = "pytest"
+gates = { composite = ["fmt", "lint", "typecheck", "test"] }
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.isort]
+force-single-line = true
+force-sort-within-sections = true
+no-sections = true
+case-sensitive = false
+order-by-type = false
+
+[tool.mypy]
+strict = true
+disallow_any_explicit = true
+disallow_any_generics = true
+files = ["loris", "tests", "run.py"]
+
+[[tool.mypy.overrides]]
+module = ["cherrypy", "cherrypy.*", "magic"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["loris", "loris.*", "run", "tests", "tests.*"]
+check_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+disallow_untyped_decorators = false
+disallow_untyped_defs = false
+
+[tool.pytest]
+addopts = ["--cache-clear", "--strict-markers", "--cov=loris", "--cov-branch", "--cov-report=term-missing"]
+python_files = ["*_tests.py"]
+python_classes = ["Test*"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["loris"]
+omit = ["*__init__.py", "loris/exceptions/*"]
+
+[tool.coverage.report]
+fail_under = 97
+exclude_also = [
+    "def __repr__",
+    "def _",
+    "if __name__ == .__main__.:",
+]

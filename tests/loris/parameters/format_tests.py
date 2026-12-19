@@ -1,8 +1,8 @@
 from loris.exceptions import FeatureNotEnabledException
 from loris.exceptions import SyntaxException
 from loris.parameters.format import FormatParameter
-from unittest.mock import Mock
 import pytest
+from unittest.mock import Mock
 
 
 class TestFormatParameter(object):

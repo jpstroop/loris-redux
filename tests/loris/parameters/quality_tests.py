@@ -1,8 +1,8 @@
 from loris.exceptions import FeatureNotEnabledException
 from loris.exceptions import SyntaxException
 from loris.parameters.quality import QualityParameter
-from unittest.mock import Mock
 import pytest
+from unittest.mock import Mock
 
 
 class TestQualityParameter(object):

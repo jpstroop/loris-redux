@@ -6,7 +6,6 @@ from loris.constants import FEATURE_ROTATION_MIRRORING
 
 
 class RotationCompliance(AbstractFeatureSet):
-
     LEVEL_2 = (FEATURE_ROTATION_BY_90S,)
     ALL = st(LEVEL_2 + (FEATURE_ROTATION_ARBITRARY, FEATURE_ROTATION_MIRRORING))
 

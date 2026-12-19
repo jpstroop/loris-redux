@@ -23,7 +23,6 @@ HTTP_ID = "https://example.edu/images/1234"
 
 
 class TestInfo(object):
-
     # Defaults and stuff set up w/ init
     def test_dict_has_boilerplate_values(self, compliance):
         info = Info(compliance, HTTP_ID)

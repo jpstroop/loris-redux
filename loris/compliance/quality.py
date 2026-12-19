@@ -6,7 +6,6 @@ from loris.constants import QUALITY_GRAY
 
 
 class QualityCompliance(AbstractFeatureSet):
-
     LEVEL_2 = st((QUALITY_COLOR, QUALITY_GRAY, QUALITY_BITONAL))
     ALL = LEVEL_2
 

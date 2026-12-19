@@ -1,5 +1,5 @@
 # use this as a decorator
-class classproperty(dict):
+class classproperty(dict[tuple[object, ...], object]):
     def __init__(self, func):
         self.func = func
 

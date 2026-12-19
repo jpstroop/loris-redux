@@ -1,11 +1,10 @@
 from datetime import datetime
 from loris.exceptions import ResolverException
 from loris.resolvers.file_system_resolver import FileSystemResolver
-from loris.resolvers.magic_characterizer_mixin import MagicCharacterizerMixin
-from unittest.mock import patch
-from urllib.parse import quote_plus
 import os
 import pytest
+from unittest.mock import patch
+from urllib.parse import quote_plus
 
 TUES_DT = datetime(2016, 9, 6, 6, 5, 4).timestamp()
 WED_DT = datetime(2016, 9, 7, 6, 5, 4).timestamp()

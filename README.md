@@ -1,29 +1,27 @@
 # loris-redux
 
-[![Build Status](https://travis-ci.org/jpstroop/loris-redux.svg?branch=master)](https://travis-ci.org/jpstroop/loris-redux) [![Coverage Status](https://coveralls.io/repos/github/jpstroop/loris-redux/badge.svg?branch=master)](https://coveralls.io/github/jpstroop/loris-redux?branch=master) [![Maintainability](https://api.codeclimate.com/v1/badges/ffde55935b8967cd546a/maintainability)](https://codeclimate.com/github/jpstroop/loris-redux/maintainability) [![Requirements Status](https://requires.io/github/jpstroop/loris-redux/requirements.svg)](https://requires.io/github/jpstroop/loris-redux/requirements/)
+[![CI](https://github.com/jpstroop/loris-redux/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/jpstroop/loris-redux/actions/workflows/ci.yml) [![Maintainability](https://api.codeclimate.com/v1/badges/ffde55935b8967cd546a/maintainability)](https://codeclimate.com/github/jpstroop/loris-redux/maintainability)
 [![License: New BSD](https://img.shields.io/badge/license-New%20BSD-blue.svg)](https://github.com/jpstroop/loris-redux/blob/master/LICENSE)
-[![Python 3.7](https://img.shields.io/badge/python-3.7-yellow.svg)](https://img.shields.io/badge/python-3.7-yellow.svg)
-[![Python 3.8](https://img.shields.io/badge/python-3.8-yellow.svg)](https://img.shields.io/badge/python-3.8-yellow.svg)
-[![Python Nightly](https://img.shields.io/badge/python-nightly-yellow.svg)](https://img.shields.io/badge/python-nightly-yellow.svg)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Python 3.15](https://img.shields.io/badge/python-3.15-yellow.svg)](https://www.python.org/downloads/)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-A rewrite of loris using [CherryPy](http://cherrypy.org/) and Python `>=` 3.7.
+A rewrite of loris using [CherryPy](http://cherrypy.org/) and Python 3.15.
 
 ## Running the Application and Tests
 
-Not for Production! Also, this assumes you have [pipenv](https://pipenv.kennethreitz.org/en/latest/) installed.
+Not for Production! Also, this assumes you have [PDM](https://pdm-project.org/) installed. The Python version is pinned in [`.tool-versions`](.tool-versions).
 
-Install the Appllication
+Install the Application
 
 ```bash
 $ brew install libmagic # on macOS only
-$ pipenv install --dev --python [path to python >=3.7.0]  # --dev assumes you'll want to run tests
+$ pdm install
 ```
 
 Run the Server in debug mode
 
 ```bash
-$ pipenv run python run.py
+$ pdm run python run.py
 ```
 
  * Info: `http://localhost:5004/loris:sample.jp2/info.json`
@@ -34,21 +32,29 @@ There is also an extension service, `/resolvers.json` that lists the available r
 Run tests
 
 ```bash
-$ pipenv run pytest
+$ pdm run test
 ```
 
 If you want to see logging output while running the tests, run them with pytest:
 
 ```bash
-$ pipenv run py.test -s <optional/path/to/test/file.py>
+$ pdm run pytest -s <optional/path/to/test/file.py>
 ```
 
 You can also add `-v` to see the names of the tests being run. [Pytest has a lot of options](http://doc.pytest.org/en/latest/usage.html).
 
-To check test coverage locally:
+Every run checks branch coverage and fails below 97%. Add `--no-cov` when you run a single file.
+
+To write an HTML coverage report to `cov_html/`:
 
 ```bash
-pipenv run pytest --cov=loris --cov-report html:cov_html
+$ pdm run pytest --cov-report html:cov_html
+```
+
+Run all the checks (ruff format, ruff lint, mypy strict and the tests), as CI does on Linux and macOS arm64:
+
+```bash
+$ pdm run gates
 ```
 
 ## IIIF Compliance
@@ -70,8 +76,13 @@ transcoders:
     src_format: jp2
 ```
 
+The bundled OpenJPEG and Kakadu binaries cover Linux x86_64 and macOS i386 only. On other platforms, including macOS arm64, JPEG2000 image requests fail with a 500 error, and the tests that need the binaries are skipped.
+
 ## Style
 
-```
-pipenv run black -t py37 -l 99 loris tests
+Formatting and linting use [ruff](https://docs.astral.sh/ruff/), configured in [`pyproject.toml`](pyproject.toml):
+
+```bash
+$ pdm run ruff format .
+$ pdm run ruff check --fix .
 ```

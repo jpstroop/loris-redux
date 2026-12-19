@@ -67,8 +67,8 @@ class Jp2Extractor(AbstractExtractor):
         elif "tile_width" in metadata:
             w = metadata["tile_width"]
             h = metadata["tile_height"]
-            l = metadata["levels"]
-            tiles = Jp2Extractor._tiles_from_jp2_tiles(w, h, l)
+            levels = metadata["levels"]
+            tiles = Jp2Extractor._tiles_from_jp2_tiles(w, h, levels)
         return tiles
 
     @staticmethod
@@ -76,7 +76,7 @@ class Jp2Extractor(AbstractExtractor):
         # this is just...gross. Starts w/:
         # ( (w,h), (w,h), (w,h), (w,h), (w,h), (w,h) ) sorted by level 1-n
         groups = {}
-        for scale, size in [(2 ** i, e) for i, e in enumerate(precinct_list)]:
+        for scale, size in [(2**i, e) for i, e in enumerate(precinct_list)]:
             if size in groups:
                 groups[size].append(scale)
             else:
@@ -90,7 +90,7 @@ class Jp2Extractor(AbstractExtractor):
 
     @staticmethod
     def _tiles_from_jp2_tiles(width, height, levels):
-        scale_factors = [2 ** l for l in range(0, levels)]
+        scale_factors = [2**level for level in range(0, levels)]
         return [Tile(width, scale_factors, height)]
 
 
@@ -106,7 +106,7 @@ class Jp2Parser(object):
     SIZ = b"\xff\x51"  # SIZ (image and tile siz), pg. 21
     COD = b"\xff\x52"  # COD (coding style default), pg. 22
     IHDR = b"\x69\x68\x64\x72"  # I.5.3.1 Image Header box, pg. 136
-    COLR = b"\x63\x6F\x6C\x72"  # I.5.3.3 Color Specification Box, pg. 138
+    COLR = b"\x63\x6f\x6c\x72"  # I.5.3.3 Color Specification Box, pg. 138
 
     def __init__(self, path):
         self.path = path
@@ -195,7 +195,7 @@ class Jp2Parser(object):
             twth = ("tile_width", "tile_height")
             no_tiles = all([info.get(d) is None for d in twth])
             b = jp2.read(1)
-            if b != b"\xFF" and no_tiles:
+            if b != b"\xff" and no_tiles:
                 # These come back in reverse order (smallest first) from what
                 # you'd expect, which is confusing. Instead we reverse so that
                 # the list 2**index is the scale factor

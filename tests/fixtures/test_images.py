@@ -131,8 +131,32 @@ if __name__ == "__main__":
     # unittest.main() # uncomment to run the tests. They aren't run as part
     # of the suite right now. Probably should be.
     # create_large_image().show(command='/usr/bin/eog')
-    # create_large_image().save('region_test.jpg')
+    # create_large_image().save('region_test.jpg', quality=75, optimize=True, subsampling=2)
     # create_large_image().save('region_test.tif')
-    create_small_image().save("pillow_transcoder_tests.bmp", quality=100)
+    create_small_image().save("pillow_transcoder_tests.png", optimize=True)
 
-    # kdu_compress -i region_test.tif -o region_test.jp2 -rate 2.4,1.48331273,.91673033,.56657224,.35016049,.21641118,.13374944,.08266171 Creversible=yes Clevels=7 Cblk=\{64,64\} -jp2_space sRGB Cuse_sop=yes Cuse_eph=yes Corder=RLCP ORGgen_plt=yes ORGtparts=R Stiles=\{1024,1024\} -double_buffering 10 -no_weights
+    # kdu_compress -i region_test.tif -o region_test.jp2 \
+    #   -rate 2.4,1.48331273,.91673033,.56657224,.35016049,.21641118,.13374944,.08266171 \
+    #   Creversible=yes Clevels=7 Cblk=\{64,64\} -jp2_space sRGB Cuse_sop=yes Cuse_eph=yes \
+    #   Corder=RLCP ORGgen_plt=yes ORGtparts=R Stiles=\{1024,1024\} -double_buffering 10 \
+    #   -no_weights
+
+    # color.jp2, gray.jp2 and precincts.jp2 were made with OpenJPEG 2.5.4 from
+    # TIFFs decoded from earlier Kakadu files of the same names. Each file
+    # then had every box before jp2c (ihdr with IPR=1, colr, res, and for
+    # color.jp2 the XMP and IPTC uuid boxes) copied back from the earlier file,
+    # so the parser still scans past real-world metadata boxes.
+    #
+    # opj_compress -i color.tif -o color.jp2 -t 256,256 \
+    #   -c [256,256],[256,256],[256,256],[256,256],[256,256],[256,256],[256,256] \
+    #   -p RPCL -I -n 7 -b 64,64 -GuardBits 1 \
+    #   -r 4000,3000,2400,2000,1700,1400,1200,1000
+    #
+    # opj_compress -i gray.tif -o gray.jp2 -t 256,256 \
+    #   -c [256,256],[256,256],[256,256],[256,256],[256,256],[256,256],[256,256] \
+    #   -p RPCL -SOP -EPH -I -n 7 -b 64,64 -GuardBits 1 \
+    #   -r 800,560,400,280,200,140,100,80
+    #
+    # opj_compress -i precincts.tif -o precincts.jp2 \
+    #   -c [512,512],[256,256],[128,128],[128,128],[128,128],[128,128],[128,128] \
+    #   -p LRCP -I -n 7 -b 64,64 -GuardBits 1 -r 60

@@ -2,7 +2,6 @@ from loris.constants import COLOR_QUALITIES
 from loris.constants import QUALITY_BITONAL_QUALITIES
 from loris.constants import QUALITY_GROUP_GRAY
 from loris.info.abstract_extractor import AbstractExtractor
-from loris.info.structs.info import Info
 from loris.info.structs.size import Size
 from loris.info.structs.tile import Tile
 from math import ceil

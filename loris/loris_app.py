@@ -1,3 +1,7 @@
+import cherrypy
+from importlib.resources import files
+import logging
+import logging.config
 from loris.compliance import Compliance
 from loris.dispatcher_mixin import DispatcherMixin
 from loris.helpers.import_class import import_class
@@ -7,11 +11,7 @@ from loris.info.pillow_extractor import PillowExtractor
 from loris.requests.iiif_request import IIIFRequest
 from loris.resolvers import Resolvers
 from os import path
-from pkg_resources import resource_filename
 from sys import stderr
-import cherrypy
-import logging
-import logging.config
 import yaml
 
 cherrypy_app_conf = {
@@ -22,10 +22,10 @@ cherrypy_app_conf = {
     },
     "/favicon.ico": {
         "tools.staticfile.on": True,
-        "tools.staticfile.filename": resource_filename("loris", "www/favicon.ico"),
+        "tools.staticfile.filename": str(files("loris") / "www" / "favicon.ico"),
         "tools.response_headers.on": True,
         "tools.response_headers.headers": [
-            ("cache-control", f"max-age={60*60*24*365}, public"),
+            ("cache-control", f"max-age={60 * 60 * 24 * 365}, public"),
             ("allow", "GET"),
         ],
     },

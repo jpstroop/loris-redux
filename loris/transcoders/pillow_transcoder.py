@@ -3,12 +3,11 @@ from logging import getLogger
 from loris.constants import KEYWORD_FULL
 from loris.constants import KEYWORD_MAX
 from loris.transcoders.api import AbstractTranscoder
-from math import ceil
 from PIL import Image
 from PIL.ImageOps import mirror
 
 logger = getLogger("loris")
-dither = Image.FLOYDSTEINBERG
+dither = Image.Dither.FLOYDSTEINBERG
 
 
 class PillowTranscoder(object):
@@ -45,7 +44,7 @@ class PillowTranscoder(object):
         )
         return pil_image.crop(pil_box)
 
-    def _resize(self, pil_image, image_request, sampling=Image.LANCZOS):
+    def _resize(self, pil_image, image_request, sampling=Image.Resampling.LANCZOS):
         wh = (image_request.width, image_request.height)
         pil_image = pil_image.resize(wh, resample=sampling)
         return pil_image
@@ -81,7 +80,7 @@ class PillowTranscoder(object):
             pil_image.save(stream, quality=90, format="jpeg")
         elif image_request.format == "png":
             # see http://pillow.readthedocs.org/en/latest/handbook/image-file-formats.html#png
-            pil_image.save(stream, optimize=True, bits=256, format="png")
+            pil_image.save(stream, optimize=True, format="png")
         elif image_request.format == "gif":
             # see http://pillow.readthedocs.org/en/latest/handbook/image-file-formats.html#gif
             pil_image.save(stream, format="gif")

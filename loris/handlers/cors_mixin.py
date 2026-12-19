@@ -1,5 +1,5 @@
+import cherrypy
 from logging import getLogger
-from loris.constants import HEADER_ACCEPT
 from loris.constants import HEADER_ACCESS_CONTROL_ALLOW_METHODS
 from loris.constants import HEADER_ACCESS_CONTROL_ALLOW_ORIGIN
 from loris.constants import HEADER_ACCESS_CONTROL_HEADER_ALLOWS
@@ -10,7 +10,6 @@ from loris.constants import HEADER_CONTENT_TYPE
 from loris.constants import HEADER_KEEP_ALIVE
 from loris.constants import HEADER_VARY
 from loris.requests.iiif_request import IIIFRequest
-import cherrypy
 
 logger = getLogger("loris")
 acah = HEADER_ACCESS_CONTROL_HEADER_ALLOWS

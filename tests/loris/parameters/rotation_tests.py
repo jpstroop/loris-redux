@@ -1,6 +1,4 @@
-from decimal import Decimal
 from loris.exceptions import FeatureNotEnabledException
-from loris.exceptions import RequestException
 from loris.exceptions import SyntaxException
 from loris.parameters.rotation import RotationParameter
 import pytest

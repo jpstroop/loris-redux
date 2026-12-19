@@ -118,7 +118,7 @@ class RegionParameter(AbstractParameter):
         try:
             self.pixel_x, self.pixel_y, self.pixel_w, self.pixel_h = xywh
         except ValueError:
-            msg = "Four points are required for pixel regions " f"(request was: {self.uri_slice})"
+            msg = f"Four points are required for pixel regions (request was: {self.uri_slice})"
             raise SyntaxException(msg)
         self.decimal_x = self.pixel_x / Decimal(info_data.width)
         self.decimal_y = self.pixel_y / Decimal(info_data.height)
@@ -145,7 +145,7 @@ class RegionParameter(AbstractParameter):
             px_xywh = map(RegionParameter._pct_to_decimal, xywh)
             self.decimal_x, self.decimal_y, self.decimal_w, self.decimal_h = px_xywh
         except ValueError:
-            msg = "Four points are required for pct regions " f"(request was: {self.uri_slice})"
+            msg = f"Four points are required for pct regions (request was: {self.uri_slice})"
             raise SyntaxException(msg)
 
         self.pixel_x = int(floor(self.decimal_x * info_data.width))
@@ -219,8 +219,10 @@ class RegionParameter(AbstractParameter):
             image_height = self.info_data.height
             x, y, w, h = map(int, self.canonical.split(","))
             # TODO: We should really be checking scale factors...:
-            # (w / tile_width) in scale_factors or w / (image_width % tile_width) in scale_factors
-            # (h / tile_height) in scale_factors or h / (image_height % tile_height) in scale_factors
+            # (w / tile_width) in scale_factors
+            #   or w / (image_width % tile_width) in scale_factors
+            # (h / tile_height) in scale_factors
+            #   or h / (image_height % tile_height) in scale_factors
             # ...something like that.
             requirements = (
                 x % tile_width == 0,

@@ -4,7 +4,6 @@ import pytest
 
 
 class TestSafeLruDict(object):
-
     # Note that most of these tests work with the internal _dict that the
     # class is wrapped around so that we're truly only testing one impl.
     # method at a time.

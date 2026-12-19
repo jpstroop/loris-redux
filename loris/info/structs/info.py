@@ -23,26 +23,25 @@ from loris.constants import URI_PROTOCOL
 from loris.info.structs.size import Size
 from loris.info.structs.tile import Tile
 from operator import methodcaller
-from typing import List
 
 
 @dataclass
 class Info:
     compliance: Compliance
     http_identifier: str
-    width: int = None
-    height: int = None
-    _long_dim: int = None
-    _short_dim: int = None
-    _all_scales: List[int] = None
-    tiles: List[Tile] = None
-    sizes: List[Size] = None
-    max_area: int = None
-    max_width: int = None
-    max_height: int = None
-    extra_formats: List[str] = None
-    extra_qualities: List[str] = None
-    extra_features: List[str] = None
+    width: int | None = None
+    height: int | None = None
+    _long_dim: int | None = None
+    _short_dim: int | None = None
+    _all_scales: list[int] | None = None
+    tiles: list[Tile] | None = None
+    sizes: list[Size] | None = None
+    max_area: int | None = None
+    max_width: int | None = None
+    max_height: int | None = None
+    extra_formats: list[str] | None = None
+    extra_qualities: list[str] | None = None
+    extra_features: list[str] | None = None
 
     def __str__(self):
         return dumps(self.to_dict())

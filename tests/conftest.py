@@ -1,3 +1,4 @@
+import cherrypy
 from loris.compliance import Compliance
 from loris.helpers.safe_lru_dict import SafeLruDict
 from loris.info.jp2_extractor import Jp2Extractor
@@ -5,12 +6,10 @@ from loris.loris_app import cherrypy_app_conf
 from loris.loris_app import LorisApp
 from loris.requests.iiif_request import IIIFRequest
 from os import path
-from os import remove
+import pytest
 from tests.loris.handlers.base_handler_test import SOCKET_HOST
 from tests.loris.handlers.base_handler_test import SOCKET_PORT
 from warnings import simplefilter
-import cherrypy
-import pytest
 import yaml
 
 HERE = path.abspath(path.dirname(__file__))
@@ -31,35 +30,9 @@ GRAY_PNG = path.join(IMAGES_DIR, "gray.png")
 GRAY_TIF = path.join(IMAGES_DIR, "gray.tif")
 REGION_TEST_JPG = path.join(IMAGES_DIR, "region_test.jpg")
 REGION_TEST_JP2 = path.join(IMAGES_DIR, "region_test.jp2")
-PILLOW_TRANSCODER_TESTS_BMP = path.join(IMAGES_DIR, "pillow_transcoder_tests.bmp")
-TEST_IMAGES = (
-    COLOR_JP2,
-    GRAY_JP2,
-    COLOR_PROFILE_JP2,
-    PRECINCTS_JP2,
-    COLOR_JPG,
-    COLOR_PNG,
-    COLOR_TIF,
-    GRAY_JPG,
-    GRAY_PNG,
-    GRAY_TIF,
-    PILLOW_TRANSCODER_TESTS_BMP,
-)
-
-IMAGES_URL = "http://www.princeton.edu/~jstroop/loris_test_images/images.tgz"
+PILLOW_TRANSCODER_TESTS_PNG = path.join(IMAGES_DIR, "pillow_transcoder_tests.png")
 
 simplefilter("ignore", ResourceWarning)
-
-
-def _download(url, to_dir):
-    import requests
-
-    local_filename = path.join(to_dir, url.split("/")[-1])
-    r = requests.get(url)
-    r.raise_for_status()
-    with open(local_filename, "wb") as f:
-        f.write(r.content)
-    return local_filename
 
 
 def _load_yaml(path):
@@ -68,24 +41,8 @@ def _load_yaml(path):
 
 
 @pytest.fixture(scope="session", autouse=True)
-def download_images():
-    # Fight repo bloat by keeping test images out.
-    if not all([path.exists(p) for p in TEST_IMAGES]):
-        import tarfile
-
-        print("\n" + "*" * 80)
-        print("Downloading Test Images from \n{0}".format(IMAGES_URL))
-        print("*" * 80)
-        images_tarball = _download(IMAGES_URL, IMAGES_DIR)
-        with tarfile.open(images_tarball, "r:") as tar:
-            tar.extractall(path=IMAGES_DIR)
-        remove(images_tarball)
-
-
-@pytest.fixture(scope="session", autouse=True)
 def app_server():
-    """Test server for handler tests
-    """
+    """Test server for handler tests"""
     _configure_test_server()
     cherrypy.engine.start()
     cherrypy.engine.wait(cherrypy.engine.states.STARTED)
@@ -156,8 +113,8 @@ def region_test_jpg():
 
 
 @pytest.fixture(scope="session")
-def pillow_transcoder_test_bmp():
-    return PILLOW_TRANSCODER_TESTS_BMP
+def pillow_transcoder_test_png():
+    return PILLOW_TRANSCODER_TESTS_PNG
 
 
 @pytest.fixture(scope="session")

@@ -1,6 +1,6 @@
 from loris.parameters.api import AbstractParameter
-from unittest.mock import Mock
 import pytest
+from unittest.mock import Mock
 
 
 class ProperImpl(AbstractParameter):
@@ -19,7 +19,7 @@ class TestAbstractParameter(object):
                 super(WithoutCanonical, self).__init__(uri_slice, enabled_features)
 
         with pytest.raises(TypeError) as type_error:
-            w = WithoutCanonical("abc", (), Mock())
+            WithoutCanonical("abc", (), Mock())
         assert "Can't instantiate abstract class" in str(type_error.value)
 
     def test_init_required(self):
@@ -29,7 +29,7 @@ class TestAbstractParameter(object):
                 return "canonical version"
 
         with pytest.raises(TypeError) as type_error:
-            w = WithoutInit("abc", (), Mock())
+            WithoutInit("abc", (), Mock())
         assert "Can't instantiate abstract class" in str(type_error.value)
 
     def test_init_sig_required(self):

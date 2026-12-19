@@ -8,12 +8,11 @@ logger = getLogger("loris")
 
 
 class MagicCharacterizerMixin(object):
-
     supported_formats = {
         "image/jpeg": "jpg",
         "image/png": "png",
         "image/tiff": "tif",
-        "image/jp2": "jp2"
+        "image/jp2": "jp2",
         # TODO: jpf?
     }
 
@@ -42,7 +41,5 @@ class MagicCharacterizerMixin(object):
             MagicCharacterizerMixin._cache[file_path] = fmt
             return fmt
         except KeyError:
-            message = (
-                f"{file_path} characterized as {mime_type} format, " f"which is not supported"
-            )
+            message = f"{file_path} characterized as {mime_type} format, which is not supported"
             raise UnsupportedFormat(message, http_status_code=500)

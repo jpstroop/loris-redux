@@ -1,10 +1,9 @@
 from loris.requests.iiif_request import IIIFRequest
-from unittest.mock import patch
 import pytest
+from unittest.mock import patch
 
 
 class TestIIIFRequest(object):
-
     # These are integration tests. If there are failures check th the imported
     # classes first.
 

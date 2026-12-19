@@ -1,5 +1,4 @@
-from loris.constants import FEATURE_BASE_URI_REDIRECT
-from loris.requests.info_request import IIIFRequest
+from loris.requests.iiif_request import IIIFRequest
 from tests.loris.handlers.base_handler_test import BaseHandlerTest
 
 

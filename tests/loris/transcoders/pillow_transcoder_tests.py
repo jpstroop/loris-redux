@@ -6,21 +6,18 @@ from loris.constants import KEYWORD_MAX
 from loris.transcoders.pillow_transcoder import PillowTranscoder
 from PIL import Image
 from PIL.ImageOps import mirror
-from tests.loris.transcoders.helpers import BLACK
+import pytest
 from tests.loris.transcoders.helpers import BLUE
 from tests.loris.transcoders.helpers import DARK_SLATE
 from tests.loris.transcoders.helpers import GREEN
 from tests.loris.transcoders.helpers import ORANGE
-from tests.loris.transcoders.helpers import PURPLE
 from tests.loris.transcoders.helpers import RED
-from tests.loris.transcoders.helpers import WHITE
 from unittest.mock import Mock
-import pytest
 
 
 @pytest.fixture(scope="function")
-def pillow_image(pillow_transcoder_test_bmp):
-    return Image.open(pillow_transcoder_test_bmp)
+def pillow_image(pillow_transcoder_test_png):
+    return Image.open(pillow_transcoder_test_png)
 
 
 @pytest.fixture(scope="module")
@@ -33,7 +30,6 @@ def parse_stream(stream):
 
 
 class TestPillowTranscoder(object):
-
     # Throughout these tests, use pillow_image.show() if you're confused
 
     def test__crop(self, transcoder, pillow_image):
@@ -179,6 +175,7 @@ class TestPillowTranscoder(object):
         stream = transcoder.execute_with_pil_image(pillow_image, image_request, crop=True)
         pillow_image = parse_stream(stream)
         assert pillow_image.size == (300, 400)
+        assert pillow_image.mode == "L"
         # TODO: might want to check pixels
 
     def test_execute(self, transcoder, region_test_jpg):
@@ -203,10 +200,7 @@ class TestPillowTranscoder(object):
 
     image_formats = (("png", "PNG"), ("jpg", "JPEG"), ("webp", "WEBP"), ("gif", "GIF"))
 
-    @pytest.fixture(scope="module", params=image_formats)
-    def fmt(self, request):
-        yield request.param
-
+    @pytest.mark.parametrize("fmt", image_formats)
     def test_output_formats(self, transcoder, pillow_image, fmt):
         image_request = Mock(
             region_request_type=KEYWORD_FULL,
